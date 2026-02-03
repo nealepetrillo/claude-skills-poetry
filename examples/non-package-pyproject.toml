@@ -1,0 +1,42 @@
+# Example: Non-Package Project (Scripts/Tools)
+# For projects that only need dependency management, not packaging
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[project]
+name = "my-scripts"
+version = "0.0.0"
+description = "Internal scripts and tools"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.28.0",
+    "pandas>=2.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "mypy>=1.0.0",
+]
+
+# Disable package mode - this project is not meant to be installed
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=7.0.0"
+black = ">=23.0.0"
+mypy = ">=1.0.0"
+ipython = ">=8.0.0"
+jupyter = ">=1.0.0"
+
+[tool.black]
+line-length = 88
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
