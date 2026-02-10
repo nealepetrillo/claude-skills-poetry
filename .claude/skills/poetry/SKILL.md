@@ -9,227 +9,99 @@ Manage Python projects using Poetry for dependency management, virtual environme
 
 **Version**: Poetry 2.x | Requires: Python 3.9+
 
-## Installation
+## Workflows
 
-```bash
-# Using pipx (Recommended)
-pipx install poetry
+Determine which workflow to follow based on the user's request:
 
-# Official installer (Linux/macOS/WSL)
-curl -sSL https://install.python-poetry.org | python3 -
+**Starting a new project?** → Follow "New Project Setup" below
+**Managing dependencies?** → Follow "Dependency Management" below
+**Building or publishing?** → Follow "Build & Publish" below
+**Configuring pyproject.toml?** → See `references/pyproject-toml.md` for complete reference
+**Need a specific CLI command?** → See `references/cli-reference.md` for all commands
 
-# Official installer (Windows PowerShell)
-(Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | py -
-```
+### New Project Setup
 
-## Core Concepts
+1. Determine project type:
+   - **Library/application to distribute** → Use package mode (default)
+   - **Dependency management only** → Use non-package mode (`package-mode = false`)
 
-### Project Modes
+2. Create the project:
+   ```bash
+   poetry new my-package        # New directory with scaffolding
+   poetry init                  # Initialize in existing directory
+   ```
 
-**Package Mode (default):** For libraries and applications to be distributed.
-- Requires `name` and `version` in pyproject.toml
-- Creates distributable packages with `poetry build`
+3. Generate a `pyproject.toml` with at minimum:
+   ```toml
+   [build-system]
+   requires = ["poetry-core>=2.0.0,<3.0.0"]
+   build-backend = "poetry.core.masonry.api"
 
-**Non-Package Mode:** For dependency management only.
-```toml
-[tool.poetry]
-package-mode = false
-```
+   [project]
+   name = "my-package"
+   version = "0.1.0"
+   description = "A Python package"
+   readme = "README.md"
+   requires-python = ">=3.9"
+   license = "MIT"
+   authors = [{ name = "Your Name", email = "you@example.com" }]
+   dependencies = []
+   ```
 
-### Virtual Environments
+   For non-package mode, add `[tool.poetry]` with `package-mode = false` and omit `name`/`version` from `[project]`.
 
-Poetry automatically creates isolated virtual environments:
-```bash
-poetry install              # Create/update venv and install deps
-poetry run python script.py # Run command in venv
-poetry env info             # Show venv information
-poetry env use 3.11         # Switch Python version
-```
+   See `references/pyproject-toml.md` for full configuration options including classifiers, entry points, URLs, and tool-specific sections (pytest, ruff, mypy, etc.).
 
-## pyproject.toml Structure
+4. Install and create the virtual environment:
+   ```bash
+   poetry install
+   ```
 
-### Minimal Configuration
-```toml
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+### Dependency Management
 
-[project]
-name = "my-package"
-version = "0.1.0"
-description = "A Python package"
-readme = "README.md"
-requires-python = ">=3.9"
-license = "MIT"
-authors = [{ name = "Your Name", email = "you@example.com" }]
-dependencies = [
-    "requests>=2.28.0",
-]
+Use PEP 440 constraints in `[project.dependencies]` for standard dependencies. Use `[tool.poetry.dependencies]` only for Poetry-specific features (caret `^`/tilde `~` operators, git/path sources).
 
-[project.optional-dependencies]
-dev = ["pytest>=7.0", "black>=23.0"]
-```
-
-### Full Configuration
-See `references/pyproject-toml.md` for complete reference.
-
-## Dependency Management
-
-### Adding Dependencies
 ```bash
 poetry add requests                    # Add to main dependencies
 poetry add "requests>=2.28.0"          # With version constraint
-poetry add pytest --group test         # Add to test group
-poetry add black --group dev           # Add to dev group
+poetry add pytest --group test         # Add to dependency group
 poetry add ./local-package             # Add local package
 poetry add git+https://github.com/...  # Add from git
+poetry remove requests                 # Remove dependency
+poetry update                          # Update all to latest
+poetry lock                            # Regenerate lock file
 ```
 
-### Removing Dependencies
-```bash
-poetry remove requests
-poetry remove pytest --group test
-```
+Organize dependencies into groups:
+- **Main** → `[project.dependencies]` — always installed
+- **Optional groups** → `[project.optional-dependencies]` or `[tool.poetry.group.<name>.dependencies]` — installed with `--with`
 
-### Updating Dependencies
-```bash
-poetry update              # Update all
-poetry update requests     # Update specific package
-poetry lock               # Update lock file only
-```
+See `references/pyproject-toml.md` for version constraint syntax, environment markers, git/path/URL dependencies, and extras.
+See `references/cli-reference.md` for all `add`, `remove`, `update`, `install`, and `sync` options.
 
-### Installing Dependencies
-```bash
-poetry install                    # Install all deps
-poetry install --with dev,test    # Include optional groups
-poetry install --without docs     # Exclude groups
-poetry install --only main        # Only main deps
-poetry install --no-root          # Skip project install
-poetry sync                       # Sync exactly with lock file
-```
+### Build & Publish
 
-## Version Constraints
+1. Validate configuration: `poetry check`
+2. Build: `poetry build`
+3. Configure credentials: `poetry config pypi-token.pypi <token>`
+4. Publish: `poetry publish`
 
-| Syntax | Meaning | Example |
-|--------|---------|---------|
-| `>=1.2.3` | Greater or equal | `"requests>=2.28.0"` |
-| `<2.0.0` | Less than | `"requests<3.0.0"` |
-| `>=1.2,<2.0` | Range | `"requests>=2.28.0,<3.0.0"` |
-| `==1.2.3` | Exact | `"requests==2.28.0"` |
-| `~=1.2.3` | Compatible | `"requests~=2.28.0"` (>=2.28.0,<2.29.0) |
-
-### Poetry-specific (tool.poetry only)
-```toml
-[tool.poetry.dependencies]
-requests = "^2.28.0"   # Caret: >=2.28.0 <3.0.0
-requests = "~2.28.0"   # Tilde: >=2.28.0 <2.29.0
-```
-
-## Dependency Groups
-
-```toml
-[project]
-dependencies = ["requests>=2.28.0"]
-
-[project.optional-dependencies]
-dev = ["black>=23.0", "mypy>=1.0"]
-test = ["pytest>=7.0", "pytest-cov>=4.0"]
-docs = ["mkdocs>=1.5"]
-
-# Or using Poetry format
-[tool.poetry.group.dev.dependencies]
-black = ">=23.0.0"
-
-[tool.poetry.group.docs]
-optional = true  # Must explicitly install with --with docs
-
-[tool.poetry.group.docs.dependencies]
-mkdocs = ">=1.5.0"
-```
-
-## Special Dependencies
-
-### Git Dependencies
-```toml
-[tool.poetry.dependencies]
-package = { git = "https://github.com/user/repo.git" }
-package = { git = "https://github.com/user/repo.git", branch = "main" }
-package = { git = "https://github.com/user/repo.git", tag = "v1.0.0" }
-```
-
-### Path Dependencies
-```toml
-[tool.poetry.dependencies]
-local-pkg = { path = "../my-package", develop = true }
-```
-
-### Platform-specific
-```toml
-[project]
-dependencies = [
-    "pywin32>=300; sys_platform == 'win32'",
-    "tomli>=2.0; python_version < '3.11'",
-]
-```
-
-## Common Commands
-
-| Command | Description |
-|---------|-------------|
-| `poetry new <name>` | Create new project |
-| `poetry init` | Initialize in existing directory |
-| `poetry install` | Install dependencies |
-| `poetry add <pkg>` | Add dependency |
-| `poetry remove <pkg>` | Remove dependency |
-| `poetry update` | Update dependencies |
-| `poetry show` | List packages |
-| `poetry show --tree` | Dependency tree |
-| `poetry run <cmd>` | Run in venv |
-| `poetry build` | Build package |
-| `poetry publish` | Publish to PyPI |
-| `poetry lock` | Update lock file |
-| `poetry check` | Validate pyproject.toml |
-| `poetry version` | Show/bump version |
-
-See `references/cli-reference.md` for complete CLI documentation.
-
-## Building and Publishing
-
-### Build Package
-```bash
-poetry build                # Build sdist and wheel
-poetry build --format wheel # Only wheel
-```
-
-### Publish to PyPI
-```bash
-poetry config pypi-token.pypi <your-token>
-poetry publish
-poetry publish --build  # Build and publish
-```
-
-### Private Repository
+For private repositories, configure the repository first:
 ```bash
 poetry config repositories.private https://pypi.example.com/simple/
-poetry config http-basic.private username password
 poetry publish --repository private
 ```
 
-## Environment Management
+See `references/cli-reference.md` for all build/publish/config options.
 
-```bash
-poetry env info              # Show environment info
-poetry env list              # List all environments
-poetry env use 3.11          # Use specific Python
-poetry env remove python3.10 # Remove environment
-poetry env remove --all      # Remove all environments
-```
+## Best Practices
 
-### Configuration
-```bash
-poetry config virtualenvs.in-project true  # Create .venv in project
-poetry config virtualenvs.create false     # Disable auto-creation
-```
+1. **Commit poetry.lock** for applications (reproducible builds)
+2. **Consider not committing poetry.lock** for libraries (let users resolve)
+3. **Use dependency groups** to organize dev, test, docs dependencies
+4. **Pin major versions** with `>=X.Y,<X+1` for stability
+5. **Run `poetry check`** before commits to validate configuration
+6. **Use `poetry sync`** in CI for exact reproducibility
 
 ## Pre-commit Hooks
 
@@ -243,22 +115,3 @@ repos:
       - id: poetry-lock
         args: ["--check"]
 ```
-
-## Best Practices
-
-1. **Commit poetry.lock** for applications (reproducible builds)
-2. **Consider not committing poetry.lock** for libraries (let users resolve)
-3. **Use dependency groups** to organize dev, test, docs dependencies
-4. **Pin major versions** with `>=X.Y,<X+1` for stability
-5. **Run `poetry check`** before commits to validate configuration
-6. **Use `poetry sync`** in CI for exact reproducibility
-
-## Resources
-
-- Documentation: https://python-poetry.org/docs/
-- CLI Reference: https://python-poetry.org/docs/cli/
-- pyproject.toml: https://python-poetry.org/docs/pyproject/
-- PEP 621: https://peps.python.org/pep-0621/
-
-See `references/pyproject-toml.md` for complete pyproject.toml reference.
-See `references/cli-reference.md` for all CLI commands.

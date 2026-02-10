@@ -1,5 +1,18 @@
 # pyproject.toml Complete Reference
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Complete Example](#complete-example)
+- [\[build-system\] Section](#build-system-section)
+- [\[project\] Section (PEP 621)](#project-section-pep-621) — Required fields, metadata, readme, license, classifiers
+- [Dependencies](#dependencies) — Version constraints, optional deps, environment markers
+- [Entry Points](#entry-points) — Console scripts, GUI scripts, plugins
+- [\[project.urls\]](#projecturls)
+- [\[tool.poetry\] Section](#toolpoetry-section) — Package config, Poetry deps, groups, scripts, extras, plugins
+- [Other Tool Configurations](#other-tool-configurations) — pytest, black, ruff, mypy, coverage
+- [Version Constraint Reference](#version-constraint-reference)
+
 ## Overview
 
 The `pyproject.toml` file is the standard configuration file for Python projects (PEP 518, PEP 621). Poetry uses this file for all project configuration.

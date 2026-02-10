@@ -1,5 +1,21 @@
 # Poetry CLI Complete Reference
 
+## Table of Contents
+
+- [Global Options](#global-options)
+- [Project Initialization](#project-initialization) — `new`, `init`
+- [Dependency Management](#dependency-management) — `add`, `remove`, `update`, `lock`
+- [Installation](#installation) — `install`, `sync`
+- [Package Information](#package-information) — `show`, `search`
+- [Build & Publish](#build--publish) — `build`, `publish`
+- [Environment Management](#environment-management) — `env`, `run`, `shell`
+- [Configuration](#configuration) — `config`, `source`
+- [Utilities](#utilities) — `check`, `version`, `about`, `list`, `help`
+- [Cache Management](#cache-management) — `cache`
+- [Debug Tools](#debug-tools) — `debug`
+- [Self Management](#self-management) — `self`
+- [Environment Variables](#environment-variables)
+
 ## Global Options
 
 Available with all commands:
